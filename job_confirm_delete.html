@@ -1,0 +1,45 @@
+{% extends "recruitment/base.html" %}
+
+{% block title %}
+  Delete {{ job.title }}
+{% endblock %}
+
+{% block content %}
+  <main class="confirmation-page">
+    <a class="back-link" href="{% url 'recruitment:job_manage' %}">
+      <span aria-hidden="true">←</span> Back to postings
+    </a>
+
+    <article class="confirmation-card confirmation-card--danger">
+      <div class="confirmation-card__icon" aria-hidden="true">!</div>
+
+      <header>
+        <p class="page-eyebrow">Permanent action</p>
+        <h1>Delete “{{ job.title }}”?</h1>
+      </header>
+
+      <div class="confirmation-card__message">
+        <p>
+          This will permanently delete the job and
+          <strong>all applications associated with it</strong>.
+        </p>
+        <p>This action cannot be undone.</p>
+      </div>
+
+      <aside class="confirmation-card__alternative">
+        <strong>Want to stop accepting applications?</strong>
+        <span>Close the job instead. You can reopen it later and retain its applicant history.</span>
+      </aside>
+
+      <form class="confirmation-card__actions" method="post">
+        {% csrf_token %}
+        <button type="submit" class="contrast">
+          Yes, permanently delete job
+        </button>
+        <a class="secondary outline" href="{% url 'recruitment:job_manage' %}">
+          Cancel and keep job
+        </a>
+      </form>
+    </article>
+  </main>
+{% endblock %}

@@ -1,0 +1,83 @@
+<article
+  id="ai-panel"
+  class="ai-panel ai-panel--{{ app.ai_status }}"
+  {% if app.ai_status == "pending" or app.ai_status == "processing" %}
+    hx-get="{% url 'recruitment:ai_panel' app.pk %}"
+    hx-trigger="every 3s"
+    hx-swap="outerHTML"
+  {% endif %}
+>
+  <header class="ai-panel__header">
+    <div>
+      <p class="ai-panel__eyebrow">Candidate intelligence</p>
+      <h2>AI assessment</h2>
+    </div>
+
+    {% if app.match_score is not None %}
+      <div class="score-badge" aria-label="Match score {{ app.match_score }} out of 100">
+        <strong>{{ app.match_score }}</strong><span>/100</span>
+      </div>
+    {% endif %}
+  </header>
+
+  {% if app.ai_status == "pending" or app.ai_status == "processing" %}
+    <div class="ai-panel__loading" aria-busy="true" aria-live="polite">
+      <span class="loading-spinner" aria-hidden="true"></span>
+      <div>
+        <strong>{% if app.ai_status == "pending" %}Preparing analysis{% else %}Analysing candidate{% endif %}</strong>
+        <p>This usually takes a few seconds.</p>
+      </div>
+    </div>
+
+  {% else %}
+    <div class="ai-panel__content">
+      {% if app.ai_status == "failed" %}
+        <div class="ai-alert" role="alert">
+          <strong>AI summary unavailable</strong>
+          {% if app.ai_error %}<span>{{ app.ai_error }}</span>{% endif %}
+          <p>The score shown is based on skills and experience only.</p>
+        </div>
+      {% elif app.ai_summary %}
+        <p class="ai-panel__summary">{{ app.ai_summary }}</p>
+      {% endif %}
+
+      <div class="skills-grid">
+        <section class="skill-group">
+          <h3>Matched skills</h3>
+          <div class="skill-list">
+            {% for s in app.matched_skills %}
+              <span class="skill-chip skill-chip--matched">✓ {{ s }}</span>
+            {% empty %}
+              <span class="skill-empty">No direct matches found</span>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="skill-group">
+          <h3>Skills to explore</h3>
+          <div class="skill-list">
+            {% for s in app.missing_skills %}
+              <span class="skill-chip skill-chip--missing">{{ s }}</span>
+            {% empty %}
+              <span class="skill-empty">No notable gaps identified</span>
+            {% endfor %}
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="ai-panel__footer">
+      <small>AI helps prioritise review; it must not make hiring decisions.</small>
+      <button
+        type="button"
+        class="rescore-button"
+        hx-post="{% url 'recruitment:application_rescore' app.pk %}"
+        hx-target="#ai-panel"
+        hx-swap="outerHTML"
+        hx-confirm="Re-run AI scoring? This uses one Groq call."
+      >
+        Re-score assessment
+      </button>
+    </footer>
+  {% endif %}
+</article>

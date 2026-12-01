@@ -1,0 +1,121 @@
+{% extends "recruitment/base.html" %}
+
+{% block title %}
+  {{ job.title }}
+{% endblock %}
+
+{% block content %}
+  <main class="job-detail">
+    <a class="back-link" href="{% url 'recruitment:job_list' %}">
+      <span aria-hidden="true">←</span> Browse all jobs
+    </a>
+
+    <article class="job-detail__card">
+      <header class="job-detail__header">
+        <div>
+          <p class="page-eyebrow">{{ job.company_name }}</p>
+
+          <h1>{{ job.title }}</h1>
+
+          <div class="job-detail__meta" aria-label="Job details">
+            <span>{{ job.get_job_type_display }}</span>
+            <span aria-hidden="true">•</span>
+            <span>
+              {% if job.is_remote %}
+                Remote
+              {% else %}
+                {{ job.location|default:"Location not specified" }}
+              {% endif %}
+            </span>
+
+            {% if job.status != "open" %}
+              <span class="badge badge-{{ job.status }}">
+                {{ job.get_status_display }}
+              </span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if job.deadline %}
+          <aside class="job-detail__deadline">
+            <span>Apply by</span>
+            <time datetime="{{ job.deadline|date:'Y-m-d' }}">
+              {{ job.deadline|date:"M d, Y" }}
+            </time>
+          </aside>
+        {% endif %}
+      </header>
+
+      <section class="job-detail__overview" aria-label="Role overview">
+        <div class="job-detail__experience">
+          <span class="job-detail__overview-label">Experience</span>
+          <strong>{{ job.min_experience_years }}+ years</strong>
+        </div>
+
+        {% if job.required_skills %}
+          <div class="job-detail__skills">
+            <span class="job-detail__overview-label">Required skills</span>
+            <div class="skill-list">
+              {% for skill in job.required_skills %}
+                <span class="skill-chip">{{ skill }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="job-detail__description" aria-labelledby="job-description-title">
+        <h2 id="job-description-title">About the role</h2>
+        <div>{{ job.description|linebreaks }}</div>
+      </section>
+
+      <footer class="job-detail__footer">
+        {% if user.is_authenticated and user.is_recruiter and job.recruiter_id == user.id %}
+          <div class="job-detail__owner-actions">
+            <a class="secondary" href="{% url 'recruitment:job_update' job.pk %}">
+              Edit posting
+            </a>
+            <a class="outline" href="{% url 'recruitment:job_applicants' job.pk %}">
+              View applicants
+            </a>
+          </div>
+
+        {% elif user.is_authenticated and user.is_candidate %}
+          {% if has_applied %}
+            <div class="job-detail__application-status">
+              <span class="badge badge-submitted">Application submitted</span>
+              <a href="{% url 'recruitment:my_applications' %}">
+                View my applications <span aria-hidden="true">→</span>
+              </a>
+            </div>
+
+          {% elif job.is_accepting_applications %}
+            <a class="job-detail__apply-button" href="{% url 'recruitment:apply' job.pk %}">
+              Apply for this role <span aria-hidden="true">→</span>
+            </a>
+
+          {% else %}
+            <div class="job-detail__application-status">
+              <span class="badge badge-closed">Applications closed</span>
+              <span>This role is not currently accepting applications.</span>
+            </div>
+          {% endif %}
+
+        {% elif not user.is_authenticated %}
+          <div class="job-detail__login-cta">
+            <div>
+              <strong>Interested in this role?</strong>
+              <span>Log in or create an account to submit your application.</span>
+            </div>
+            <a
+              class="job-detail__apply-button"
+              href="{% url 'recruitment:login' %}?next={{ request.path }}"
+            >
+              Log in to apply <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        {% endif %}
+      </footer>
+    </article>
+  </main>
+{% endblock %}

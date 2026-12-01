@@ -1,0 +1,56 @@
+<tr id="job-{{ job.pk }}" class="job-row job-row--{{ job.status }}">
+  <td class="job-row__title">
+    <a class="job-title-link" href="{{ job.get_absolute_url }}">
+      {{ job.title }}
+    </a>
+  </td>
+
+  <td class="job-row__status">
+    <span class="badge badge-{{ job.status }}">
+      {{ job.get_status_display }}
+    </span>
+  </td>
+
+  <td class="job-row__applicants">
+    <a
+      class="applicants-link"
+      href="{% url 'recruitment:job_applicants' job.pk %}"
+      aria-label="View {{ job.app_count }} applicant{{ job.app_count|pluralize }} for {{ job.title }}"
+    >
+      <strong>{{ job.app_count }}</strong>
+      applicant{{ job.app_count|pluralize }}
+    </a>
+  </td>
+
+  <td class="job-row__date">
+    <time datetime="{{ job.created_at|date:'c' }}">
+      {{ job.created_at|date:"M d, Y" }}
+    </time>
+  </td>
+
+  <td class="job-row__actions">
+    <div class="action-links">
+      <a href="{% url 'recruitment:job_update' job.pk %}">Edit</a>
+
+      <button
+        type="button"
+        class="action-links__toggle"
+        hx-post="{% url 'recruitment:job_toggle' job.pk %}"
+        hx-target="#job-{{ job.pk }}"
+        hx-swap="outerHTML"
+      >
+        {% if job.status == "open" %}
+          Close
+        {% elif job.status == "draft" %}
+          Publish
+        {% else %}
+          Reopen
+        {% endif %}
+      </button>
+
+      <a class="action-links__delete" href="{% url 'recruitment:job_delete' job.pk %}">
+        Delete
+      </a>
+    </div>
+  </td>
+</tr>

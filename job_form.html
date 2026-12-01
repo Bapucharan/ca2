@@ -1,0 +1,51 @@
+{% extends "recruitment/base.html" %}
+
+{% block title %}
+  {% if object %}Edit {{ object.title }}{% else %}Post a new job{% endif %}
+{% endblock %}
+
+{% block content %}
+  <main class="job-form-page">
+    <a class="back-link" href="{% url 'recruitment:job_manage' %}">
+      <span aria-hidden="true">←</span> Back to postings
+    </a>
+
+    <article class="job-form-card">
+      <header class="job-form-card__header">
+        <p class="page-eyebrow">
+          {% if object %}Job posting{% else %}New opportunity{% endif %}
+        </p>
+
+        <h1>
+          {% if object %}
+            Edit “{{ object.title }}”
+          {% else %}
+            Post a new job
+          {% endif %}
+        </h1>
+
+        <p>
+          {% if object %}
+            Update this posting and save your changes when you are ready.
+          {% else %}
+            Add the details candidates need to decide whether this role is right for them.
+          {% endif %}
+        </p>
+      </header>
+
+      <form class="job-form" method="post">
+        {% csrf_token %}
+        {% include "recruitment/_form_fields.html" %}
+
+        <div class="form-actions">
+          <button type="submit">
+            {% if object %}Save changes{% else %}Publish job{% endif %}
+          </button>
+          <a class="secondary outline" href="{% url 'recruitment:job_manage' %}">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </article>
+  </main>
+{% endblock %}

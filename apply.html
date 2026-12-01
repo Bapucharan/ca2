@@ -1,0 +1,50 @@
+{% extends "recruitment/base.html" %}
+
+{% block title %}
+  Apply · {{ job.title }}
+{% endblock %}
+
+{% block content %}
+  <main class="application-page">
+    <a class="back-link" href="{{ job.get_absolute_url }}">
+      <span aria-hidden="true">←</span> Back to job
+    </a>
+
+    <article class="application-form-card">
+      <header class="application-form-card__header">
+        <p class="page-eyebrow">Application</p>
+        <h1>Apply for {{ job.title }}</h1>
+        <p class="application-form-card__company">{{ job.company_name }}</p>
+
+        <div class="application-form-card__meta">
+          <span>{{ job.get_job_type_display }}</span>
+          <span aria-hidden="true">•</span>
+          <span>
+            {% if job.is_remote %}
+              Remote
+            {% else %}
+              {{ job.location|default:"Location not specified" }}
+            {% endif %}
+          </span>
+        </div>
+      </header>
+
+      {# multipart is required for the résumé file upload #}
+      <form
+        class="application-form"
+        method="post"
+        enctype="multipart/form-data"
+      >
+        {% csrf_token %}
+        {% include "recruitment/_form_fields.html" %}
+
+        <div class="form-actions">
+          <button type="submit">Submit application</button>
+          <a class="secondary outline" href="{{ job.get_absolute_url }}">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </article>
+  </main>
+{% endblock %}

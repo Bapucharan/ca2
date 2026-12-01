@@ -1,0 +1,98 @@
+<section
+  id="job-results"
+  class="job-results"
+  aria-label="Available jobs"
+  aria-live="polite"
+>
+  <div class="job-grid">
+    {% for job in jobs %}
+      <article class="job-card">
+        <header class="job-card__header">
+          <p class="job-card__company"><span aria-hidden="true">◆</span>{{ job.company_name }}</p>
+          <h2 class="job-card__title">
+            <a href="{{ job.get_absolute_url }}">{{ job.title }}</a>
+          </h2>
+        </header>
+
+        <div class="job-card__meta" aria-label="Job details">
+          <span>{{ job.get_job_type_display }}</span>
+          <span aria-hidden="true">•</span>
+          <span>
+            {% if job.is_remote %}
+              Remote
+            {% else %}
+              {{ job.location|default:"Location not specified" }}
+            {% endif %}
+          </span>
+        </div>
+
+        {% if job.required_skills %}
+          <div class="job-card__skills" aria-label="Required skills">
+            {% for skill in job.required_skills|slice:":6" %}
+              <span class="skill-chip">{{ skill }}</span>
+            {% endfor %}
+
+            {% if job.required_skills|length > 6 %}
+              <span class="skill-chip skill-chip--more">
+                +{{ job.required_skills|length|add:"-6" }} more
+              </span>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <footer class="job-card__footer">
+          <a class="job-card__cta" href="{{ job.get_absolute_url }}">
+            Explore role <span aria-hidden="true">→</span>
+          </a>
+        </footer>
+      </article>
+
+    {% empty %}
+      <div class="empty-state">
+        <strong>No jobs found</strong>
+        <span>Try changing your search terms or clearing your filters.</span>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if is_paginated %}
+    <nav class="pagination" aria-label="Job result pages">
+      <div class="pagination__previous">
+        {% if page_obj.has_previous %}
+          <a
+            class="pagination__link"
+            href="?{{ query_string }}page={{ page_obj.previous_page_number }}"
+            hx-get="?{{ query_string }}page={{ page_obj.previous_page_number }}"
+            hx-target="#job-results"
+            hx-push-url="true"
+          >
+            <span aria-hidden="true">←</span>
+            Previous
+          </a>
+        {% endif %}
+      </div>
+
+      <p class="pagination__status">
+        Page <strong>{{ page_obj.number }}</strong>
+        <span class="sr-only">of</span>
+        <span aria-hidden="true">/</span>
+        <strong>{{ paginator.num_pages }}</strong>
+      </p>
+
+      <div class="pagination__next">
+        {% if page_obj.has_next %}
+          <a
+            class="pagination__link"
+            href="?{{ query_string }}page={{ page_obj.next_page_number }}"
+            hx-get="?{{ query_string }}page={{ page_obj.next_page_number }}"
+            hx-target="#job-results"
+            hx-push-url="true"
+          >
+            Next
+            <span aria-hidden="true">→</span>
+          </a>
+        {% endif %}
+      </div>
+    </nav>
+  {% endif %}
+</section>

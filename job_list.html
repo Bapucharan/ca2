@@ -1,0 +1,80 @@
+{% extends "recruitment/base.html" %}
+
+{% block title %}
+  Open positions
+{% endblock %}
+
+{% block content %}
+  <main class="jobs-page">
+    <section class="hero" aria-labelledby="jobs-heading">
+      <div class="hero__content">
+        <p class="page-eyebrow">Find your next opportunity</p>
+        <h1 id="jobs-heading">Work that moves your career forward.</h1>
+        <p>Explore meaningful roles from teams looking for people like you.</p>
+      </div>
+      <div class="hero__signal" aria-hidden="true">
+        <span class="hero__signal-label">Talent intelligence</span>
+        <strong>Make your next move<br>with confidence.</strong>
+        <span class="hero__signal-orb hero__signal-orb--one"></span>
+        <span class="hero__signal-orb hero__signal-orb--two"></span>
+      </div>
+    </section>
+
+    {# Any input change re-queries via HTMX and updates the URL. #}
+    <section class="job-search" aria-label="Search open positions">
+      <form
+        class="job-search__form"
+        hx-get="{% url 'recruitment:job_list' %}"
+        hx-target="#job-results"
+        hx-trigger="input delay:400ms, change"
+        hx-push-url="true"
+      >
+        <div class="job-search__primary">
+          <label class="sr-only" for="job-search-query">
+            Search jobs
+          </label>
+          <input
+            id="job-search-query"
+            type="search"
+            name="q"
+            placeholder="Job title, company, or skill"
+            value="{{ request.GET.q }}"
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="job-search__filters">
+          <div>
+            <label for="job-type">Job type</label>
+            <select id="job-type" name="job_type">
+              <option value="">All types</option>
+              {% for value, label in job_types %}
+                <option
+                  value="{{ value }}"
+                  {% if request.GET.job_type == value %}selected{% endif %}
+                >
+                  {{ label }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <label class="checkbox-filter" for="remote-only">
+            <input
+              id="remote-only"
+              type="checkbox"
+              name="remote"
+              value="1"
+              {% if request.GET.remote == "1" %}checked{% endif %}
+            >
+            <span>Remote only</span>
+          </label>
+        </div>
+      </form>
+    </section>
+
+    <div id="job-results" class="job-results-container">
+      {% include "recruitment/_job_cards.html" %}
+    </div>
+  </main>
+{% endblock %}

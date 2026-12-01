@@ -1,0 +1,80 @@
+<section
+  id="results"
+  class="applicant-results"
+  aria-label="Applicant results"
+  aria-live="polite"
+>
+  <figure class="applicant-table-wrapper">
+    <table class="applicant-table">
+      <caption class="sr-only">
+        Applicants matching the current filters
+      </caption>
+
+      <thead>
+        <tr>
+          <th scope="col">Candidate</th>
+          <th scope="col">Match score</th>
+          <th scope="col">Status</th>
+          <th scope="col">Applied</th>
+          <th scope="col"><span class="sr-only">Resume</span></th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for app in applications %}
+          {% include "recruitment/_applicant_row.html" %}
+        {% empty %}
+          <tr class="applicant-table__empty-row">
+            <td colspan="5">
+              <div class="empty-state">
+                <strong>No applicants found</strong>
+                <span>Try adjusting or clearing your current filters.</span>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </figure>
+
+  {% if is_paginated %}
+    <nav class="pagination" aria-label="Applicant result pages">
+      <div class="pagination__previous">
+        {% if page_obj.has_previous %}
+          <a
+            class="pagination__link"
+            href="?{{ query_string }}page={{ page_obj.previous_page_number }}"
+            hx-get="?{{ query_string }}page={{ page_obj.previous_page_number }}"
+            hx-target="#results"
+            hx-push-url="true"
+          >
+            <span aria-hidden="true">&larr;</span>
+            Previous
+          </a>
+        {% endif %}
+      </div>
+
+      <p class="pagination__status">
+        Page <strong>{{ page_obj.number }}</strong>
+        <span aria-hidden="true">of</span>
+        <span class="sr-only">out of</span>
+        <strong>{{ paginator.num_pages }}</strong>
+      </p>
+
+      <div class="pagination__next">
+        {% if page_obj.has_next %}
+          <a
+            class="pagination__link"
+            href="?{{ query_string }}page={{ page_obj.next_page_number }}"
+            hx-get="?{{ query_string }}page={{ page_obj.next_page_number }}"
+            hx-target="#results"
+            hx-push-url="true"
+          >
+            Next
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        {% endif %}
+      </div>
+    </nav>
+  {% endif %}
+</section>

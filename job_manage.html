@@ -1,0 +1,66 @@
+{% extends "recruitment/base.html" %}
+
+{% block title %}
+  My postings
+{% endblock %}
+
+{% block content %}
+  <main class="job-manage-page">
+    <header class="job-manage-page__header">
+      <div>
+        <p class="page-eyebrow">{{ user.company_name }}</p>
+        <h1>My job postings</h1>
+        <p>Create, publish, and manage your active hiring roles.</p>
+      </div>
+
+      <a class="job-manage-page__create" href="{% url 'recruitment:job_create' %}">
+        <span aria-hidden="true">+</span> New job
+      </a>
+    </header>
+
+    <article class="detail-card job-manage-table-card">
+      <header class="detail-card__header">
+        <div>
+          <p class="card-eyebrow">All roles</p>
+          <h2>Job postings</h2>
+        </div>
+        <span class="job-manage-table-card__count">
+          {{ jobs|length }} posting{{ jobs|length|pluralize }}
+        </span>
+      </header>
+
+      <figure class="job-manage-table-wrapper">
+        <table class="job-manage-table">
+          <caption class="sr-only">Your job postings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Title</th>
+              <th scope="col">Status</th>
+              <th scope="col">Applicants</th>
+              <th scope="col">Posted</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for job in jobs %}
+              {% include "recruitment/_manage_row.html" %}
+            {% empty %}
+              <tr class="job-manage-table__empty-row">
+                <td colspan="5">
+                  <div class="empty-state">
+                    <strong>You have not posted any jobs yet.</strong>
+                    <span>Create your first role to begin receiving applications.</span>
+                    <a href="{% url 'recruitment:job_create' %}">
+                      Create a job <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </figure>
+    </article>
+  </main>
+{% endblock %}

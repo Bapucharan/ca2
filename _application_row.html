@@ -1,0 +1,86 @@
+<tr id="app-{{ app.pk }}" class="application-row application-row--{{ app.status }}">
+  <td class="application-row__job">
+    {# Closed/draft jobs 404 for non-owners, so only link open ones #}
+    {% if app.job.status == "open" %}
+      <a class="job-link" href="{{ app.job.get_absolute_url }}">
+        {{ app.job.title }}
+      </a>
+    {% else %}
+      <span class="job-title">{{ app.job.title }}</span>
+    {% endif %}
+
+    <small class="job-company">{{ app.job.company_name }}</small>
+  </td>
+
+  <td class="application-row__status">
+    <span class="badge badge-{{ app.status }}">
+      {{ app.get_status_display }}
+    </span>
+
+    {% for iv in app.interviews.all %}
+      {% if iv.status == "scheduled" %}
+        <div class="interview-details">
+          <span class="interview-details__label">Upcoming interview</span>
+
+          <time datetime="{{ iv.scheduled_at|date:'c' }}">
+            {{ iv.scheduled_at|date:"M d, H:i" }}
+          </time>
+
+          <span class="interview-details__mode">
+            {{ iv.get_mode_display }}
+          </span>
+
+          {% if iv.is_link %}
+            <a
+              class="interview-details__join"
+              href="{{ iv.location }}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Join <span class="sr-only">interview</span> ↗
+            </a>
+          {% elif iv.location %}
+            <span class="interview-details__location">
+              {{ iv.location }}
+            </span>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </td>
+
+  <td class="application-row__date">
+    <time datetime="{{ app.applied_at|date:'c' }}">
+      {{ app.applied_at|date:"M d, Y" }}
+    </time>
+  </td>
+
+  <td class="application-row__resume">
+    <a
+      class="resume-link"
+      href="{% url 'recruitment:resume_download' app.resume_id %}"
+      target="_blank"
+      rel="noopener"
+    >
+      {{ app.resume.original_filename }}
+      <span class="sr-only">(opens résumé)</span>
+    </a>
+  </td>
+
+  <td class="application-row__actions">
+    {% if app.can_withdraw %}
+      <button
+        type="button"
+        class="withdraw-button"
+        hx-post="{% url 'recruitment:withdraw' app.pk %}"
+        hx-confirm="Withdraw this application?"
+        hx-target="#app-{{ app.pk }}"
+        hx-swap="outerHTML"
+      >
+        Withdraw
+      </button>
+    {% else %}
+      <span class="sr-only">No available actions</span>
+    {% endif %}
+  </td>
+</tr>

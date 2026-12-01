@@ -1,0 +1,233 @@
+{% extends "recruitment/base.html" %}
+
+{% block title %}
+  {{ app.candidate.get_full_name }} · {{ app.job.title }}
+{% endblock %}
+
+{% block content %}
+  <main class="application-detail">
+    <a class="back-link" href="{% url 'recruitment:job_applicants' app.job_id %}">
+      <span aria-hidden="true">←</span> All applicants
+    </a>
+
+    <header class="application-detail__header">
+      <div>
+        <p class="page-eyebrow">Application</p>
+        <h1>
+          {{ app.candidate.get_full_name }}
+          <span class="badge badge-{{ app.status }}">{{ app.get_status_display }}</span>
+        </h1>
+        <p class="application-detail__contact">
+          <a href="mailto:{{ app.candidate.email }}">{{ app.candidate.email }}</a>
+          {% if app.candidate.phone %}
+            <span aria-hidden="true">·</span>
+            <a href="tel:{{ app.candidate.phone }}">{{ app.candidate.phone }}</a>
+          {% endif %}
+          <span aria-hidden="true">·</span>
+          Applied to <strong>{{ app.job.title }}</strong>
+        </p>
+      </div>
+
+      <a
+        class="resume-button"
+        href="{% url 'recruitment:resume_download' app.resume_id %}"
+        target="_blank"
+        rel="noopener"
+      >
+        Open résumé <span aria-hidden="true">↗</span>
+      </a>
+    </header>
+
+    <section class="application-toolbar" aria-label="Application actions">
+      <form
+        class="status-form"
+        method="post"
+        action="{% url 'recruitment:application_status' app.pk %}"
+      >
+        {% csrf_token %}
+        <label for="application-status">Application status</label>
+        <div class="status-form__controls">
+          <select id="application-status" name="status">
+            {% for v, label in app.Status.choices %}
+              <option value="{{ v }}" {% if app.status == v %}selected{% endif %}>
+                {{ label }}
+              </option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="secondary">Save status</button>
+        </div>
+      </form>
+    </section>
+
+    {% include "recruitment/_ai_panel.html" %}
+
+    {% with p=app.resume.parsed_data %}
+      {% if p %}
+        <article class="detail-card parsed-resume">
+          <header class="detail-card__header">
+            <div>
+              <p class="card-eyebrow">Résumé analysis</p>
+              <h2>Parsed résumé</h2>
+            </div>
+            {% if p.total_experience_years is not None %}
+              <p class="experience-total">
+                <strong>{{ p.total_experience_years }}</strong> years experience
+              </p>
+            {% endif %}
+          </header>
+
+          {% if p.headline %}
+            <p class="parsed-resume__headline">{{ p.headline }}</p>
+          {% endif %}
+
+          {% if p.skills %}
+            <section class="parsed-resume__section" aria-labelledby="resume-skills-title">
+              <h3 id="resume-skills-title">Skills</h3>
+              <div class="skill-list">
+                {% for skill in p.skills %}
+                  <span class="skill-chip">{{ skill }}</span>
+                {% endfor %}
+              </div>
+            </section>
+          {% endif %}
+
+          {% if p.experience %}
+            <section class="parsed-resume__section" aria-labelledby="resume-experience-title">
+              <h3 id="resume-experience-title">Experience</h3>
+              <ol class="experience-list">
+                {% for e in p.experience %}
+                  <li>
+                    <strong>{{ e.title }}</strong>
+                    {% if e.company %}<span>{{ e.company }}</span>{% endif %}
+                    <small>{{ e.start_date }}–{{ e.end_date }}</small>
+                  </li>
+                {% endfor %}
+              </ol>
+            </section>
+          {% endif %}
+        </article>
+
+      {% elif app.resume.parse_status == "failed" %}
+        <article class="detail-card parse-error" role="alert">
+          <strong>Résumé parsing was unavailable.</strong>
+          {% if app.resume.parse_error %}
+            <span>{{ app.resume.parse_error }}</span>
+          {% endif %}
+          <p>Open the PDF to review this application manually.</p>
+        </article>
+      {% endif %}
+    {% endwith %}
+
+    {% if app.cover_letter %}
+      <article class="detail-card cover-letter">
+        <header class="detail-card__header">
+          <div>
+            <p class="card-eyebrow">Candidate submission</p>
+            <h2>Cover letter</h2>
+          </div>
+        </header>
+        <div class="cover-letter__content">{{ app.cover_letter|linebreaks }}</div>
+      </article>
+    {% endif %}
+
+    <article class="detail-card internal-notes">
+      <header class="detail-card__header">
+        <div>
+          <p class="card-eyebrow">Private to your team</p>
+          <h2>Internal notes</h2>
+        </div>
+      </header>
+
+      <form method="post" action="{% url 'recruitment:application_notes' app.pk %}">
+        {% csrf_token %}
+        <label class="sr-only" for="recruiter-notes">Internal notes</label>
+        <textarea
+          id="recruiter-notes"
+          name="recruiter_notes"
+          rows="5"
+          maxlength="5000"
+          placeholder="Add interview feedback, follow-up items, or other internal context…"
+        >{{ app.recruiter_notes }}</textarea>
+        <div class="form-actions">
+          <button type="submit" class="secondary">Save notes</button>
+        </div>
+      </form>
+    </article>
+
+    <article class="detail-card interviews-card">
+      <header class="detail-card__header">
+        <div>
+          <p class="card-eyebrow">Candidate meetings</p>
+          <h2>Interviews</h2>
+        </div>
+      </header>
+
+      <div class="interview-list">
+        {% for iv in app.interviews.all %}
+          <article class="interview-item interview-item--{{ iv.status }}">
+            <div class="interview-item__time">
+              <time datetime="{{ iv.scheduled_at|date:'c' }}">
+                {{ iv.scheduled_at|date:"D, M d, Y · H:i" }}
+              </time>
+              <span>{{ iv.duration_minutes }} min · {{ iv.get_mode_display }}</span>
+            </div>
+
+            <div class="interview-item__details">
+              <span class="badge badge-{{ iv.status }}">{{ iv.get_status_display }}</span>
+
+              {% if iv.is_link %}
+                <a
+                  class="interview-item__location"
+                  href="{{ iv.location }}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Join meeting <span aria-hidden="true">↗</span>
+                </a>
+              {% elif iv.location %}
+                <span class="interview-item__location">{{ iv.location }}</span>
+              {% endif %}
+
+              {% if iv.notes %}
+                <p>{{ iv.notes }}</p>
+              {% endif %}
+            </div>
+
+            {% if iv.status == "scheduled" %}
+              <form
+                class="interview-item__actions"
+                method="post"
+                action="{% url 'recruitment:interview_status' iv.pk %}"
+              >
+                {% csrf_token %}
+                <button name="status" value="completed" class="secondary outline">
+                  Mark done
+                </button>
+                <button name="status" value="cancelled" class="contrast outline">
+                  Cancel
+                </button>
+              </form>
+            {% endif %}
+          </article>
+
+        {% empty %}
+          <div class="empty-state">
+            <strong>No interviews scheduled</strong>
+            <span>Schedule one below when you are ready.</span>
+          </div>
+        {% endfor %}
+      </div>
+
+      <details class="schedule-interview" {% if interview_form.errors %}open{% endif %}>
+        <summary>Schedule interview</summary>
+        <form method="post">
+          {% csrf_token %}
+          {% include "recruitment/_form_fields.html" with form=interview_form %}
+          <div class="form-actions">
+            <button type="submit">Schedule interview</button>
+          </div>
+        </form>
+      </details>
+    </article>
+  </main>
+{% endblock %}

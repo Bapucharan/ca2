@@ -1,0 +1,32 @@
+{% extends "recruitment/base.html" %}
+
+{% block title %}
+  Log in
+{% endblock %}
+
+{% block content %}
+  <main class="auth-page">
+    <article class="auth-card">
+      <header class="auth-card__header">
+        <p class="page-eyebrow">Welcome back</p>
+        <h1>Log in to TalentAI</h1>
+        <p>Access your applications, job postings, and hiring pipeline.</p>
+      </header>
+
+      <form class="auth-form" method="post">
+        {% csrf_token %}
+        {% include "recruitment/_form_fields.html" %}
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <div class="form-actions">
+          <button type="submit">Log in</button>
+        </div>
+      </form>
+
+      <footer class="auth-card__footer">
+        <span>New to TalentAI?</span>
+        <a href="{% url 'recruitment:register' %}">Create an account</a>
+      </footer>
+    </article>
+  </main>
+{% endblock %}

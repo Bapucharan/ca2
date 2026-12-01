@@ -1,0 +1,97 @@
+{% extends "recruitment/base.html" %}
+
+{% block title %}
+  Applicants · {{ job.title }}
+{% endblock %}
+
+{% block content %}
+  <main class="applicants-page">
+    <a class="back-link" href="{% url 'recruitment:job_manage' %}">
+      <span aria-hidden="true">←</span> All postings
+    </a>
+
+    <header class="applicants-page__header">
+      <div>
+        <p class="page-eyebrow">Candidate pipeline</p>
+        <h1>{{ job.title }}</h1>
+        <p>Applicants ranked by AI match score.</p>
+      </div>
+
+      <a class="text-link" href="{{ job.get_absolute_url }}">
+        View job posting <span aria-hidden="true">↗</span>
+      </a>
+    </header>
+
+    <section class="filter-panel" aria-label="Filter applicants">
+      <form
+        class="applicant-filters"
+        hx-get="{% url 'recruitment:job_applicants' job.pk %}"
+        hx-target="#results"
+        hx-trigger="input delay:400ms, change"
+        hx-push-url="true"
+      >
+        <div class="applicant-filters__main">
+          <label class="sr-only" for="applicant-search">Search applicants</label>
+          <input
+            id="applicant-search"
+            type="search"
+            name="q"
+            placeholder="Search by name or email"
+            value="{{ request.GET.q }}"
+            autocomplete="off"
+          >
+
+          <label class="sr-only" for="applicant-skills">Required skills</label>
+          <input
+            id="applicant-skills"
+            type="text"
+            name="skills"
+            placeholder="Required skills, e.g. Python, Django"
+            value="{{ request.GET.skills }}"
+          >
+        </div>
+
+        <div class="applicant-filters__options">
+          <div>
+            <label for="applicant-status">Status</label>
+            <select id="applicant-status" name="status">
+              <option value="">Any status</option>
+              {% for v, label in statuses %}
+                <option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>
+                  {{ label }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label for="minimum-score">Minimum score</label>
+            <input
+              id="minimum-score"
+              type="number"
+              name="min_score"
+              min="0"
+              max="100"
+              placeholder="Any"
+              value="{{ request.GET.min_score }}"
+            >
+          </div>
+
+          <div>
+            <label for="applicant-sort">Sort by</label>
+            <select id="applicant-sort" name="sort">
+              <option value="">Best match first</option>
+              <option value="newest" {% if request.GET.sort == "newest" %}selected{% endif %}>
+                Newest first
+              </option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <div id="results" class="applicant-results-container">
+      {% include "recruitment/_applicant_rows.html" %}
+    </div>
+  </main>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "recruitment/base.html" %}
+
+{% block title %}
+  My applications
+{% endblock %}
+
+{% block content %}
+  <main class="my-applications-page">
+    <header class="my-applications-page__header">
+      <div>
+        <p class="page-eyebrow">Candidate dashboard</p>
+        <h1>My applications</h1>
+        <p>Track your applications and keep up with upcoming interviews.</p>
+      </div>
+
+      <a class="my-applications-page__browse" href="{% url 'recruitment:job_list' %}">
+        Browse jobs <span aria-hidden="true">→</span>
+      </a>
+    </header>
+
+    <article class="detail-card my-applications-table-card">
+      <header class="detail-card__header">
+        <div>
+          <p class="card-eyebrow">Application history</p>
+          <h2>Submitted applications</h2>
+        </div>
+        <span class="my-applications-table-card__count">
+          {{ applications|length }} application{{ applications|length|pluralize }}
+        </span>
+      </header>
+
+      <figure class="my-applications-table-wrapper">
+        <table class="my-applications-table">
+          <caption class="sr-only">Your submitted job applications</caption>
+          <thead>
+            <tr>
+              <th scope="col">Job</th>
+              <th scope="col">Status</th>
+              <th scope="col">Applied</th>
+              <th scope="col">Résumé</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for app in applications %}
+              {% include "recruitment/_application_row.html" %}
+            {% empty %}
+              <tr class="my-applications-table__empty-row">
+                <td colspan="5">
+                  <div class="empty-state">
+                    <strong>No applications yet</strong>
+                    <span>Find a role that suits you and submit your first application.</span>
+                    <a href="{% url 'recruitment:job_list' %}">
+                      Browse open jobs <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </figure>
+    </article>
+  </main>
+{% endblock %}
